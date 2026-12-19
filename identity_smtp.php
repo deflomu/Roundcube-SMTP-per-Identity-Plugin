@@ -99,21 +99,18 @@ class identity_smtp extends rcube_plugin
 
     function loadSmtpSettings($args)
     {
-        $smtpSettings       = rcmail::get_instance()->config->get('identity_smtp');
-        $id                 = intval($args['identity_id']);
-        $smtpSettingsRecord = array(
-            'smtp_standard' => $smtpSettings[$id]['smtp_standard'],
-            'smtp_host' => $smtpSettings[$id]['smtp_host'],
-            'smtp_user' => $smtpSettings[$id]['smtp_user'],
-            'smtp_pass' => $smtpSettings[$id]['smtp_pass'],
-            'smtp_pass2' => $smtpSettings[$id]['smtp_pass']
+        $smtpSettings = rcmail::get_instance()->config->get('identity_smtp');
+        $id = isset($args['identity_id']) ? intval($args['identity_id']) : null;
+        $settings = $id !== null && isset($smtpSettings[$id]) ? $smtpSettings[$id] : array();
+        $password = isset($settings['smtp_pass']) ? $settings['smtp_pass'] : null;
+
+        return array(
+            'smtp_standard' => isset($settings['smtp_standard']) ? $settings['smtp_standard'] : true,
+            'smtp_host' => isset($settings['smtp_host']) ? $settings['smtp_host'] : null,
+            'smtp_user' => isset($settings['smtp_user']) ? $settings['smtp_user'] : null,
+            'smtp_pass' => $password,
+            'smtp_pass2' => $password
         );
-
-        if (is_null($smtpSettingsRecord['smtp_standard'])) {
-            $smtpSettingsRecord['smtp_standard'] = true;
-        }
-
-        return $smtpSettingsRecord;
     }
 
     function identityFormWillBeDisplayed($args)
